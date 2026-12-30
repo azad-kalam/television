@@ -1,69 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BD TV Live — Bangladeshi Channels (HD API)</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rabiul-Mariam (HD API)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="bg-dark text-light">
-  <nav class="navbar navbar-dark bg-black border-bottom border-secondary-subtle px-3 py-2">
-    <div class="container-fluid">
-      <div class="d-flex align-items-center gap-2">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span class="navbar-brand fw-bold mb-0">BD TV <span class="text-success">LIVE</span></span>
-        <span class="badge bg-success-subtle text-success border border-success-subtle small" id="sourceBadge">
-          API Loading...
-        </span>
-      </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-outline-warning" id="reloadApiBtn">
-          <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Sync API
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#customStreamModal">
-          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add BD Stream
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container-fluid py-3">
+  <main class="container-fluid py-2">
+    <h1 class="visually-hidden">Rabiul-Mariam TV</h1>
     <div class="row g-3">
-      <!-- Screen & Controls -->
-      <div class="col-12 col-lg-8 col-xl-9">
+      <div class="col-12 col-md-9">
         <div class="tv-bezel">
-          <div class="tv-screen ratio ratio-16x9 position-relative bg-black">
-            <video id="tvVideo" class="w-100 h-100" playsinline autoplay controls></video>
+          <div class="tv-screen ratio ratio-16x9 bg-black" id="tvScreen">
+            <video id="tvVideo" playsinline autoplay controls></video>
 
             <div class="tv-osd d-flex justify-content-between align-items-start p-3 visible" id="tvOsd">
               <div class="d-flex align-items-center gap-2">
-                <img id="osdLogo" src="" alt="" class="channel-logo d-none" />
+                <img id="osdLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="channel-logo d-none">
                 <div>
                   <span class="badge bg-danger me-1" id="osdChNum">BD 01</span>
                   <span class="fw-semibold" id="osdChName">Select a Bangladeshi Channel</span>
-                  <div class="small text-light-50" id="osdChGroup">Bangladesh</div>
+                  <div class="small text-white-50" id="osdChGroup">Bangladesh</div>
                 </div>
               </div>
-              <span class="badge bg-dark bg-opacity-75 border border-secondary-subtle" id="streamStatusBadge">
-                Idle
-              </span>
+              <span class="badge bg-dark border border-secondary-subtle" id="streamStatusBadge">Idle</span>
             </div>
 
             <div class="tv-error d-none flex-column align-items-center justify-content-center text-center p-4" id="tvErrorOverlay">
               <i class="bi bi-wifi-off display-4 text-warning mb-2" aria-hidden="true"></i>
               <h2 class="h5 mb-1">Stream Blocked or Offline</h2>
-              <p class="small text-secondary mb-3" id="errorReason">
-                Browser CORS policy, geo-restriction, or an expired stream URL prevented playback.
-              </p>
+              <p class="small text-secondary mb-3" id="errorReason">Browser CORS policy, geo-restriction, or an expired stream URL prevented playback.</p>
               <div class="d-flex gap-2">
                 <button type="button" class="btn btn-sm btn-warning" id="retryBtn">Retry</button>
                 <button type="button" class="btn btn-sm btn-outline-light" id="nextErrorBtn">Next BD Channel</button>
@@ -71,7 +40,7 @@
             </div>
           </div>
 
-          <div class="tv-control-bar d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2">
+          <div class="tv-control-bar d-flex flex-wrap justify-content-between align-items-center gap-3 px-2 py-2">
             <div class="d-flex flex-wrap align-items-center gap-2">
               <button type="button" class="btn btn-sm btn-outline-light" id="prevChBtn" title="Previous Channel">
                 <i class="bi bi-skip-backward-fill" aria-hidden="true"></i> CH−
@@ -80,17 +49,19 @@
                 CH+ <i class="bi bi-skip-forward-fill" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn btn-sm btn-outline-warning" id="playPauseBtn" aria-label="Play or pause">
-                <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                <i class="bi bi-play-fill" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn btn-sm btn-outline-light" id="muteBtn" aria-label="Mute or unmute">
                 <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
               </button>
-              <input type="range" class="form-range vol-slider" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" aria-label="Volume" />
-              <select class="form-select form-select-sm bg-dark text-light border-secondary-subtle quality-select" id="qualitySelect" aria-label="Stream Quality">
+              <input type="range" class="form-range vol-slider" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+              <select class="form-select form-select-sm quality-select" id="qualitySelect" aria-label="Stream Quality">
                 <option value="max" selected>HD Max</option>
                 <option value="-1">Auto ABR</option>
               </select>
             </div>
+
+            <div class="ticker small" lang="bn"><span>রবিউল-মারিয়াম</span></div>
 
             <div class="d-flex align-items-center gap-2">
               <button type="button" class="btn btn-sm btn-outline-secondary" id="favBtn" title="Favorite" aria-label="Favorite channel">
@@ -102,60 +73,52 @@
             </div>
           </div>
         </div>
-
-        <div class="card bg-black border border-secondary-subtle mt-3">
-          <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-              <h1 class="h6 mb-0 text-light" id="infoTitle">Bangladesh Television Guide</h1>
-              <small class="text-secondary" id="infoCount">0 channels loaded</small>
-            </div>
-            <div class="small text-secondary text-truncate" style="max-width: 420px;" id="infoUrl"></div>
-          </div>
-        </div>
       </div>
 
-      <!-- BD Channel Guide -->
-      <div class="col-12 col-lg-4 col-xl-3">
+      <div class="col-12 col-md-3">
         <div class="card bg-black border border-secondary-subtle channel-sidebar">
           <div class="card-header border-secondary-subtle p-2">
-            <input
-              type="search"
-              class="form-control form-control-sm bg-dark text-light border-secondary-subtle mb-2"
-              id="channelSearch"
-              placeholder="Search BD channels (BTV, Somoy, Jamuna...)"
-            />
-            <select class="form-select form-select-sm bg-dark text-light border-secondary-subtle" id="groupFilter" aria-label="Filter by category">
+            <input type="search" class="form-control form-control-sm mb-2" id="channelSearch" placeholder="Search channels" aria-label="Search channels">
+            <select class="form-select form-select-sm" id="groupFilter" aria-label="Filter by category">
               <option value="All">All BD Channels</option>
               <option value="Favorites">★ Favorites</option>
             </select>
           </div>
           <div class="list-group list-group-flush channel-list" id="channelList"></div>
         </div>
+
+        <div class="d-flex justify-content-between flex-wrap mt-3 mx-1 gap-2">
+          <button type="button" class="btn btn-sm btn-outline-warning" id="reloadApiBtn">
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Sync API
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#customStreamModal">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add BD Stream
+          </button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Custom BD Stream Modal -->
-  <div class="modal fade" id="customStreamModal" tabindex="-1" aria-labelledby="customStreamLabel" aria-hidden="true">
+  <div class="modal fade" id="customStreamModal" tabindex="-1" role="dialog" aria-labelledby="customStreamLabel">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-dark text-light border border-secondary">
+      <div class="modal-content border border-secondary">
         <div class="modal-header border-secondary">
-          <h2 class="modal-title h6" id="customStreamLabel">Add Bangladeshi Stream (.m3u8)</h2>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h2 class="modal-title h6" id="customStreamLabel">Add Bangladeshi Stream</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="customStreamForm">
           <div class="modal-body">
             <div class="mb-2">
               <label for="customName" class="form-label small">Channel Name</label>
-              <input type="text" class="form-control bg-black text-light border-secondary" id="customName" required placeholder="e.g., Somoy TV" />
+              <input type="text" class="form-control" id="customName" placeholder="Channel name" required>
             </div>
             <div class="mb-2">
               <label for="customGroup" class="form-label small">Category</label>
-              <input type="text" class="form-control bg-black text-light border-secondary" id="customGroup" value="News" />
+              <input type="text" class="form-control" id="customGroup" value="News">
             </div>
             <div>
-              <label for="customUrl" class="form-label small">HLS Stream URL (.m3u8)</label>
-              <input type="url" class="form-control bg-black text-light border-secondary" id="customUrl" required placeholder="https://.../playlist.m3u8" />
+              <label for="customUrl" class="form-label small">HLS Stream URL</label>
+              <input type="url" class="form-control" id="customUrl" required placeholder="https://...">
             </div>
           </div>
           <div class="modal-footer border-secondary">
